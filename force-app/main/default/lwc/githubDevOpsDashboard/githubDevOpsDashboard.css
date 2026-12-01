@@ -1,0 +1,56 @@
+.dashboard {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #1e1e3f 0%, #2d1b69 50%, #11998e 100%);
+    padding: 24px;
+    position: relative;
+    box-sizing: border-box;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+}
+
+.glass-card {
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 16px;
+    padding: 16px;
+    overflow: hidden;
+    min-height: 500px;
+}
+
+.fab {
+    position: fixed;
+    bottom: 32px;
+    right: 32px;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: #E8673C;
+    color: #ffffff;
+    font-size: 24px;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(232, 103, 60, 0.5);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.fab:hover {
+    transform: scale(1.08);
+    box-shadow: 0 6px 20px rgba(232, 103, 60, 0.6);
+}
+
+.panel-wrapper {
+    position: fixed;
+    bottom: 100px;
+    right: 32px;
+    z-index: 200;
+}
