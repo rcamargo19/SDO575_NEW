@@ -154,6 +154,9 @@ public with sharing class AgentforceExternalController {
         TokenResult result = new TokenResult();
         result.accessToken    = (String) payload.get('access_token');
         result.apiInstanceUrl = (String) payload.get('api_instance_url');
+        if (String.isBlank(result.accessToken) || String.isBlank(result.apiInstanceUrl)) {
+            throw handledError('External org did not return a valid access token or API URL. Verify ECA scopes include api and sfap_api.');
+        }
         return result;
     }
 
