@@ -6,30 +6,52 @@ import endSession   from '@salesforce/apex/AgentforceExternalController.endSessi
 export default class GithubAgentPanel extends LightningElement {
     @api agentId;
 
-    @track messages  = [];
-    @track isWaiting = false;
-    @track inputText = '';
+    @track messages     = [];
+    @track isWaiting    = false;
+    @track isConnecting = false;
+    @track inputText    = '';
 
     sessionId      = null;
     sequenceId     = 0;
+    _disconnected  = false;
 
     get hasMessages() {
         return this.messages.length > 0;
     }
 
     get isSendDisabled() {
-        return this.isWaiting || !this.inputText.trim();
+        return this.isWaiting || this.isConnecting || !this.sessionId || !this.inputText.trim();
     }
 
     connectedCallback() {
+        this._disconnected = false;
         this._startSession();
     }
 
+    disconnectedCallback() {
+        this._disconnected = true;
+        if (this.sessionId) {
+            endSession({ sessionId: this.sessionId }).catch(() => {});
+            this.sessionId = null;
+        }
+    }
+
     async _startSession() {
+        this.isConnecting = true;
         try {
-            this.sessionId = await createSession({ agentId: this.agentId });
+            const sessionId = await createSession({ agentId: this.agentId });
+            if (this._disconnected) {
+                // panel was closed before the session resolved — clean up immediately
+                endSession({ sessionId }).catch(() => {});
+                return;
+            }
+            this.sessionId = sessionId;
         } catch (err) {
-            this._appendMessage('agent', 'Could not connect to agent: ' + this._errorText(err));
+            if (!this._disconnected) {
+                this._appendMessage('agent', 'Could not connect to agent: ' + this._errorText(err));
+            }
+        } finally {
+            this.isConnecting = false;
         }
     }
 
@@ -68,15 +90,9 @@ export default class GithubAgentPanel extends LightningElement {
     }
 
     handleClose() {
+        // dispatching close causes the parent to remove this component from DOM,
+        // which triggers disconnectedCallback — that's where endSession is called
         this.dispatchEvent(new CustomEvent('close'));
-        if (this.sessionId) {
-            endSession({ sessionId: this.sessionId }).catch(() => {});
-        }
-        this.messages    = [];
-        this.sessionId   = null;
-        this.sequenceId  = 0;
-        this.isWaiting   = false;
-        this.inputText   = '';
     }
 
     _appendMessage(role, text) {
