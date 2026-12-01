@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FlexiPage xmlns="http://soap.sforce.com/2006/04/metadata">
+    <masterLabel>DevOps Dashboard</masterLabel>
+    <pageTemplate>AppPage_Default</pageTemplate>
+    <type>AppPage</type>
+    <flexiPageRegions>
+        <componentInstances>
+            <componentInstanceProperties>
+                <name>agentId</name>
+                <value></value>
+            </componentInstanceProperties>
+            <componentName>c:githubDevOpsDashboard</componentName>
+        </componentInstances>
+        <name>main</name>
+        <type>Region</type>
+    </flexiPageRegions>
+    <template>
+        <name>AppPage_Default</name>
+    </template>
+</FlexiPage>
