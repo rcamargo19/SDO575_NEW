@@ -131,14 +131,18 @@ public with sharing class AgentforceExternalController {
 
     @TestVisible
     private static TokenResult getToken(Agentforce_Config__mdt cfg) {
+        String instanceUrl    = cfg.Instance_URL__c    ?? '';
+        String clientId       = cfg.Client_Id__c       ?? '';
+        String clientSecret   = cfg.Client_Secret__c   ?? '';
+
         HttpRequest req = new HttpRequest();
-        req.setEndpoint(cfg.Instance_URL__c + TOKEN_PATH);
+        req.setEndpoint(instanceUrl + TOKEN_PATH);
         req.setMethod('POST');
         req.setHeader('Content-Type', 'application/x-www-form-urlencoded');
         req.setBody(
             'grant_type=client_credentials' +
-            '&client_id='     + EncodingUtil.urlEncode(cfg.Client_Id__c,     'UTF-8') +
-            '&client_secret=' + EncodingUtil.urlEncode(cfg.Client_Secret__c, 'UTF-8')
+            '&client_id='     + EncodingUtil.urlEncode(clientId,     'UTF-8') +
+            '&client_secret=' + EncodingUtil.urlEncode(clientSecret, 'UTF-8')
         );
 
         HttpResponse res = new Http().send(req);
