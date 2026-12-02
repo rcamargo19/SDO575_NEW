@@ -125,6 +125,11 @@ export default class GithubBranchActivity extends LightningElement {
 
     handleRepositoryChange(event) {
         this.repository = event.detail.value;
+        const [owner, repo] = this.repository.split('/');
+        this.dispatchEvent(new CustomEvent('reposelect', {
+            detail: { owner, repo },
+            bubbles: true
+        }));
         this.loadBranches();
     }
 
@@ -158,6 +163,7 @@ export default class GithubBranchActivity extends LightningElement {
 
     handleBranchChange(event) {
         this.branch = event.detail.value;
+        this.dispatchEvent(new CustomEvent('branchselect', { detail: { branch: this.branch }, bubbles: true }));
         this.loadActivity();
     }
 

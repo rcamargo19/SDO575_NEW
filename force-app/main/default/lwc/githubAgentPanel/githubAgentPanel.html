@@ -1,38 +1,81 @@
 <template>
     <div class="panel">
+
+        <!-- Header -->
         <div class="panel-header">
             <span class="panel-title">DevOps Agent</span>
-            <button class="close-btn" onclick={handleClose} title="Close">✕</button>
+            <div class="header-actions">
+                <button class="header-btn" onclick={handleReset} title="End session &amp; clear history" disabled={isConnecting}>↺</button>
+                <button class="header-btn" onclick={handleClose} title="Close">✕</button>
+            </div>
         </div>
-        <div class="panel-body" lwc:ref="messageContainer">
-            <template if:false={hasMessages}>
-                <div class="empty-state">
-                    <span class="asterisk">✳</span>
-                    <p>Ask me about your repos, PRs, or deployments.</p>
-                </div>
-            </template>
-            <template for:each={messages} for:item="msg">
-                <div key={msg.id} class={msg.cssClass}>
-                    <span class="msg-text">{msg.text}</span>
-                </div>
-            </template>
-            <template if:true={isWaiting}>
-                <div class="msg agent loading">
-                    <lightning-spinner size="small" alternative-text="Waiting for agent"></lightning-spinner>
-                </div>
-            </template>
+
+        <!-- Tab bar -->
+        <div class="tab-bar">
+            <button class={chatTabClass}    onclick={handleTabChat}>Chat</button>
+            <button class={pendingTabClass} onclick={handleTabPending}>Pending Items</button>
         </div>
-        <div class="panel-footer">
-            <input
-                type="text"
-                class="chat-input"
-                value={inputText}
-                onkeydown={handleKeyDown}
-                oninput={handleInput}
-                placeholder="Type a message…"
-                disabled={isWaiting}
-            />
-            <button class="send-btn" onclick={handleSend} disabled={isSendDisabled}>Send</button>
-        </div>
+
+        <!-- Chat tab -->
+        <template if:true={isChatTab}>
+            <div class="panel-body" lwc:ref="messageContainer">
+                <template if:false={hasMessages}>
+                    <div class="empty-state">
+                        <span class="asterisk">🌐</span>
+                        <p>Ask me about your repos, PRs, or deployments.</p>
+                    </div>
+                </template>
+                <template for:each={messages} for:item="msg">
+                    <div key={msg.id} class={msg.cssClass}>
+                        <span class="msg-text">{msg.text}</span>
+                    </div>
+                </template>
+                <template if:true={isWaiting}>
+                    <div class="msg agent loading">
+                        <lightning-spinner size="small" alternative-text="Waiting for agent"></lightning-spinner>
+                    </div>
+                </template>
+            </div>
+            <div class="panel-footer">
+                <input
+                    type="text"
+                    class="chat-input"
+                    value={inputText}
+                    onkeydown={handleKeyDown}
+                    oninput={handleInput}
+                    placeholder="Type a message…"
+                    disabled={isWaiting}
+                />
+                <button class="send-btn" onclick={handleSend} disabled={isSendDisabled}>Send</button>
+            </div>
+        </template>
+
+        <!-- Pending Items tab -->
+        <template if:true={isPendingTab}>
+            <div class="pending-toolbar">
+                <button class="refresh-btn" onclick={handleRefreshPending} disabled={isRefreshDisabled}>↻ Refresh</button>
+            </div>
+            <div class="panel-body">
+                <template if:true={isPendingLoading}>
+                    <div class="pending-loading">
+                        <lightning-spinner size="small" alternative-text="Loading pending items"></lightning-spinner>
+                    </div>
+                </template>
+                <template if:false={isPendingLoading}>
+                    <template if:true={pendingItems}>
+                        <div class="pending-content">
+                            <span class="msg-text">{pendingItems}</span>
+                        </div>
+                    </template>
+                    <template if:false={pendingItems}>
+                        <div class="empty-state">
+                            <span class="asterisk">🌐</span>
+                            <p>Connecting to agent…</p>
+                        </div>
+                    </template>
+                </template>
+            </div>
+        </template>
+
     </div>
 </template>

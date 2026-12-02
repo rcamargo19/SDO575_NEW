@@ -5,15 +5,15 @@
                 <c-github-repos-list></c-github-repos-list>
             </div>
             <div class="glass-card col-right">
-                <c-github-branch-activity></c-github-branch-activity>
+                <c-github-branch-activity onreposelect={handleRepoSelect} onbranchselect={handleBranchSelect}></c-github-branch-activity>
             </div>
         </div>
         <template if:true={agentId}>
-            <button class="fab" onclick={togglePanel} title="DevOps Agent">🤖</button>
+            <button class="fab" onclick={togglePanel} disabled={isFabDisabled} title={fabTitle}>🤖</button>
         </template>
-        <template if:true={isPanelOpen}>
-            <div class="panel-wrapper">
-                <c-github-agent-panel agent-id={agentId} onclose={togglePanel}></c-github-agent-panel>
+        <template if:true={_panelMounted}>
+            <div class={panelWrapperClass}>
+                <c-github-agent-panel agent-id={agentId} github-owner={selectedOwner} github-repo={selectedRepo} github-branch={selectedBranch} onclose={togglePanel}></c-github-agent-panel>
             </div>
         </template>
     </div>
