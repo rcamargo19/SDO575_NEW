@@ -1,0 +1,171 @@
+{
+  "flow_name": "flow_test_create_hr",
+  "description": "Creates help request records for different systems (SALESFORCE or ROME)",
+  "system_types": {
+    "SALESFORCE": {
+      "description": "Salesforce system help requests - for issues related to Salesforce CRM, Sales Cloud, Service Cloud, Marketing Cloud, or any Salesforce-specific functionality",
+      "team_assignment": "team SF",
+      "possible_subjects": [
+        "Login Issues",
+        "User Access Problems", 
+        "Data Import/Export Issues",
+        "Report Generation Problems",
+        "Dashboard Configuration",
+        "Workflow/Process Builder Issues",
+        "Integration Problems",
+        "Custom Object/Field Issues",
+        "Permission Set Problems",
+        "Email Template Issues",
+        "Lightning Component Issues",
+        "Apex Code Errors",
+        "Trigger Problems",
+        "Security Settings",
+        "Mobile App Issues"
+      ],
+      "mandatory_parameters": [
+        {
+          "field": "input_name",
+          "description": "Name/title of the help request",
+          "data_type": "String",
+          "example": "Login Issue - John Doe"
+        },
+        {
+          "field": "input_subject", 
+          "description": "Short description/subject of the issue",
+          "data_type": "String",
+          "example": "Cannot access Salesforce dashboard"
+        },
+        {
+          "field": "input_description",
+          "description": "Detailed description of the problem",
+          "data_type": "String", 
+          "example": "User reports getting error message when trying to access main dashboard after recent update"
+        },
+        {
+          "field": "input_system_type",
+          "description": "Must be set to 'SALESFORCE'",
+          "data_type": "String",
+          "value": "SALESFORCE"
+        }
+      ],
+      "optional_parameters": [
+        {
+          "field": "input_comment",
+          "description": "Additional comments or notes about the help request",
+          "data_type": "String",
+          "example": "User is in Sales team, high priority"
+        },
+        {
+          "field": "inputopportunity", 
+          "description": "Related Salesforce opportunity ID if applicable",
+          "data_type": "String",
+          "example": "0061234567890ABC",
+          "note": "Maps to opportunity_id_sf__c field"
+        }
+      ],
+      "excluded_fields": [
+        "input_product - Not used for Salesforce system type"
+      ]
+    },
+    "ROME": {
+      "description": "ROME system help requests - for issues related to ROME application, Rome-specific processes, or Rome system functionality", 
+      "team_assignment": "TEAM_ROME",
+      "possible_subjects": [
+        "ROME Application Access",
+        "Data Synchronization Issues",
+        "Rome Process Workflow Problems",
+        "Rome Integration Failures",
+        "Rome Configuration Issues", 
+        "Rome Performance Problems",
+        "Rome Security Access",
+        "Rome Reporting Issues",
+        "Rome Database Problems",
+        "Rome API Integration Issues",
+        "Rome User Management",
+        "Rome System Updates",
+        "Rome Backup/Recovery",
+        "Rome Network Connectivity",
+        "Rome Product Catalog Issues"
+      ],
+      "mandatory_parameters": [
+        {
+          "field": "input_name",
+          "description": "Name/title of the help request", 
+          "data_type": "String",
+          "example": "ROME Sync Issue - Product Data"
+        },
+        {
+          "field": "input_subject",
+          "description": "Short description/subject of the issue",
+          "data_type": "String", 
+          "example": "Product catalog not syncing with ROME"
+        },
+        {
+          "field": "input_description",
+          "description": "Detailed description of the problem",
+          "data_type": "String",
+          "example": "Product information is not updating in ROME system despite successful data export from source"
+        },
+        {
+          "field": "input_system_type",
+          "description": "Must be set to 'ROME'", 
+          "data_type": "String",
+          "value": "ROME"
+        }
+      ],
+      "optional_parameters": [
+        {
+          "field": "input_comment",
+          "description": "Additional comments or notes about the help request",
+          "data_type": "String",
+          "example": "Affecting production environment, needs urgent attention"
+        },
+        {
+          "field": "input_product",
+          "description": "Specific product related to the help request",
+          "data_type": "String", 
+          "example": "Product SKU ABC123 or Product Line XYZ"
+        },
+        {
+          "field": "inputopportunity",
+          "description": "Related ROME opportunity ID if applicable", 
+          "data_type": "String",
+          "example": "ROME_OPP_789456",
+          "note": "Maps to opportunity_id_rome__c field"
+        }
+      ],
+      "excluded_fields": []
+    }
+  },
+  "output": {
+    "field": "output_flow_result",
+    "description": "Boolean result indicating success (true) or failure (false) of help request creation",
+    "data_type": "Boolean"
+  },
+  "usage_examples": {
+    "salesforce_example": {
+      "input_name": "Dashboard Access Issue - Marketing Team",
+      "input_subject": "Cannot access marketing dashboard",
+      "input_description": "Marketing team members report they cannot access the main marketing dashboard after the recent system update. Error message appears: 'Insufficient Privileges'",
+      "input_system_type": "SALESFORCE",
+      "input_comment": "Affects 5 users in marketing department",
+      "inputopportunity": "0061234567890ABC"
+    },
+    "rome_example": {
+      "input_name": "Product Sync Failure - Inventory System", 
+      "input_subject": "Product inventory not syncing",
+      "input_description": "Product inventory levels are not syncing properly between ROME and the main inventory management system, causing discrepancies in stock levels",
+      "input_system_type": "ROME",
+      "input_comment": "Critical issue affecting order fulfillment",
+      "input_product": "Inventory Module",
+      "inputopportunity": "ROME_OPP_INV_001"
+    }
+  },
+  "agent_action_notes": [
+    "This flow is auto-launched, so it can be called programmatically",
+    "Ensure input_system_type matches exactly: 'SALESFORCE' or 'ROME' (case-sensitive)",
+    "The flow will automatically assign to appropriate teams based on system type",
+    "All help requests are created with status 'OPEN'",
+    "Invalid system_type values will result in output_flow_result = false"
+  ]
+} 
