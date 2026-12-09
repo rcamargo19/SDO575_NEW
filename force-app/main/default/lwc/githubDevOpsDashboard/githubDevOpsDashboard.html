@@ -1,0 +1,20 @@
+<template>
+    <div class="dashboard">
+        <div class="grid">
+            <div class="glass-card col-left">
+                <c-github-repos-list></c-github-repos-list>
+            </div>
+            <div class="glass-card col-right">
+                <c-github-branch-activity></c-github-branch-activity>
+            </div>
+        </div>
+        <template if:true={agentId}>
+            <button class="fab" onclick={togglePanel} title="DevOps Agent">🤖</button>
+        </template>
+        <template if:true={isPanelOpen}>
+            <div class="panel-wrapper">
+                <c-github-agent-panel agent-id={agentId} onclose={togglePanel}></c-github-agent-panel>
+            </div>
+        </template>
+    </div>
+</template>
