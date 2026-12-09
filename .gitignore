@@ -43,3 +43,18 @@ $RECYCLE.BIN/
 **/__pycache__/
 **/.venv/
 **/venv/
+
+# Local Salesforce MCP credentials
+/config/SF MCP
+
+# Secrets / credentials (local only)
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+.claude/settings.local.json
+
+# RAG API config holds an auth token and ngrok endpoint
+force-app/main/default/customMetadata/Rag_Api_Config.*.md-meta.xml
