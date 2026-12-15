@@ -1,0 +1,22 @@
+<template>
+    <lightning-card title="Test1 Messages" icon-name="standard:note">
+        <div class="slds-var-p-horizontal_medium">
+            <template lwc:if={hasError}>
+                <p class="slds-text-color_error">{errorMessage}</p>
+            </template>
+            <template lwc:elseif={hasMessages}>
+                <ul class="slds-list_dotted">
+                    <template for:each={messages} for:item="item">
+                        <li key={item.name}>{item.msg}</li>
+                    </template>
+                </ul>
+            </template>
+            <template lwc:elseif={loaded}>
+                <p>No messages found.</p>
+            </template>
+            <template lwc:else>
+                <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+            </template>
+        </div>
+    </lightning-card>
+</template>
