@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>Contract Action</label>
+    <pluralLabel>Contract Actions</pluralLabel>
+    <description>The Contract Action object tracks follow-up tasks tied to a contract. Each record has an Action ID, an Action Description, and a Due Date, and looks up to its Contract. Commonly used for renewal reminders, compliance follow-ups, and contract milestone tracking.</description>
+    <nameField>
+        <label>Action ID</label>
+        <type>AutoNumber</type>
+        <displayFormat>CA-{0000}</displayFormat>
+        <startingNumber>1</startingNumber>
+    </nameField>
+    <sharingModel>ReadWrite</sharingModel>
+    <deploymentStatus>Deployed</deploymentStatus>
+    <visibility>Public</visibility>
+    <enableSearch>true</enableSearch>
+    <enableReports>true</enableReports>
+    <enableActivities>true</enableActivities>
+    <enableHistory>true</enableHistory>
+</CustomObject>
