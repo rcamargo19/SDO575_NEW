@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Contract__c</fullName>
+    <label>Contract</label>
+    <description>The contract this action belongs to.</description>
+    <type>Lookup</type>
+    <referenceTo>Contract</referenceTo>
+    <relationshipLabel>Contract Actions</relationshipLabel>
+    <relationshipName>Contract_Actions</relationshipName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <required>false</required>
+</CustomField>
