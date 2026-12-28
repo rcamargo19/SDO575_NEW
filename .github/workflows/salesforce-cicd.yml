@@ -3,8 +3,8 @@ name: Salesforce CI/CD
 # Validate: runs automatically on every pull request (dry-run only, nothing is deployed).
 # Deploy:   runs ONLY when started by hand or by an agent. It never deploys on merge or push.
 #
-#   gh workflow run salesforce-cicd.yml -f pr_number=10 -f target_org=demo446
-#   gh workflow run salesforce-cicd.yml -f pr_number=10 -f target_org=demo446 -f validate_only=true
+#   gh workflow run salesforce-cicd.yml -f pr_number=10
+#   gh workflow run salesforce-cicd.yml -f pr_number=10 -f validate_only=true
 #
 # Deploy scope: everything that changed between the merge-base of the PR head with
 # `delta_base` (default main) and the PR head. For a PR stacked on another PR this
@@ -23,8 +23,9 @@ on:
         required: true
         type: string
       target_org:
-        description: "Alias of the target org. Credential is read from the repo secret SF_AUTH_URL_<alias> (demo446 falls back to SF_AUTH_URL)"
-        required: true
+        description: "Alias of the target org (default demo446). Credential is read from the repo secret SF_AUTH_URL_<alias> (demo446 falls back to SF_AUTH_URL)"
+        required: false
+        default: demo446
         type: string
       delta_base:
         description: "Branch the delta is computed against (merge-base with the PR head)"
