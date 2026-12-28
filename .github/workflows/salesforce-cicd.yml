@@ -3,8 +3,8 @@ name: Salesforce CI/CD
 # Validate: runs automatically on every pull request (dry-run only, nothing is deployed).
 # Deploy:   runs ONLY when started by hand or by an agent. It never deploys on merge or push.
 #
-#   gh workflow run salesforce-cicd.yml -f pr_number=10
-#   gh workflow run salesforce-cicd.yml -f pr_number=10 -f validate_only=true
+#   gh workflow run salesforce-cicd.yml -f pr_number=10 -f target_org=demo446
+#   gh workflow run salesforce-cicd.yml -f pr_number=10 -f target_org=demo446 -f validate_only=true
 #
 # Deploy scope: everything that changed between the merge-base of the PR head with
 # `delta_base` (default main) and the PR head. For a PR stacked on another PR this
@@ -20,6 +20,10 @@ on:
     inputs:
       pr_number:
         description: "Pull request number to deploy"
+        required: true
+        type: string
+      target_org:
+        description: "Alias of the target org. Credential is read from the repo secret SF_AUTH_URL_<alias> (demo446 falls back to SF_AUTH_URL)"
         required: true
         type: string
       delta_base:
@@ -56,11 +60,11 @@ permissions:
   pull-requests: read
 
 concurrency:
-  group: salesforce-demo446
+  group: salesforce-${{ inputs.target_org || 'demo446' }}
   cancel-in-progress: false
 
 env:
-  TARGET_ORG_ALIAS: demo446
+  TARGET_ORG_ALIAS: ${{ inputs.target_org || 'demo446' }}
 
 jobs:
   validate:
@@ -119,6 +123,21 @@ jobs:
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
+      - name: Check target org and credential
+        env:
+          TARGET_ORG: ${{ inputs.target_org }}
+          ORG_AUTH_URL: ${{ secrets[format('SF_AUTH_URL_{0}', inputs.target_org)] || (inputs.target_org == 'demo446' && secrets.SF_AUTH_URL) || '' }}
+        run: |
+          if ! [[ "$TARGET_ORG" =~ ^[A-Za-z0-9_]+$ ]]; then
+            echo "target_org must contain only letters, digits and underscores" >&2
+            exit 1
+          fi
+          if [ -z "$ORG_AUTH_URL" ]; then
+            echo "No credential for org '$TARGET_ORG': add the repository secret SF_AUTH_URL_${TARGET_ORG}" >&2
+            exit 1
+          fi
+          echo "### Target org: ${TARGET_ORG}" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Resolve pull request
         id: pr
         env:
@@ -197,7 +216,7 @@ jobs:
 
       - name: Authenticate org
         env:
-          SF_AUTH_URL: ${{ secrets.SF_AUTH_URL }}
+          SF_AUTH_URL: ${{ secrets[format('SF_AUTH_URL_{0}', inputs.target_org)] || (inputs.target_org == 'demo446' && secrets.SF_AUTH_URL) || '' }}
         run: |
           trap 'rm -f /tmp/org_auth.txt' EXIT
           echo "$SF_AUTH_URL" > /tmp/org_auth.txt
