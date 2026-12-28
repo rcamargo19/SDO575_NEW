@@ -1,0 +1,69 @@
+<template>
+  <lightning-card title="Accounts" icon-name="standard:account">
+    <div slot="actions">
+      <lightning-button
+        label="Refresh"
+        icon-name="utility:refresh"
+        data-id="refresh"
+        onclick={handleRefresh}
+        disabled={isLoading}
+      ></lightning-button>
+    </div>
+
+    <div class="slds-var-p-horizontal_medium slds-var-p-bottom_small">
+      <p class="domain">
+        <span class="slds-text-title_caps">Org domain</span>
+        <template lwc:if={hasDomain}>
+          <span class="slds-var-m-left_x-small" data-id="domain"
+            >{orgDomain}</span
+          >
+        </template>
+        <template lwc:else>
+          <span
+            class="slds-var-m-left_x-small slds-text-color_weak"
+            data-id="domain"
+            >Not configured</span
+          >
+        </template>
+      </p>
+    </div>
+
+    <template lwc:if={errorMessage}>
+      <div class="slds-var-p-horizontal_medium">
+        <div class="slds-text-color_error" role="alert" data-id="error">
+          {errorMessage}
+        </div>
+      </div>
+    </template>
+
+    <div class="table-wrapper slds-var-p-horizontal_medium">
+      <template lwc:if={isLoading}>
+        <lightning-spinner
+          alternative-text="Loading accounts"
+          size="small"
+        ></lightning-spinner>
+      </template>
+      <template lwc:if={hasRows}>
+        <lightning-datatable
+          key-field="Id"
+          data={rows}
+          columns={columns}
+          hide-checkbox-column
+        ></lightning-datatable>
+      </template>
+      <template lwc:if={showEmptyState}>
+        <p class="slds-text-color_weak" data-id="empty">No accounts to show.</p>
+      </template>
+    </div>
+
+    <div slot="footer">
+      <lightning-button
+        label="Query more"
+        variant="brand"
+        onclick={handleQueryMore}
+        disabled={isQueryMoreDisabled}
+        data-id="query-more"
+      ></lightning-button>
+    </div>
+  </lightning-card>
+</template>
