@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+  <customSettingsType>Hierarchy</customSettingsType>
+  <label>Account Table Setting</label>
+  <description>Controls the Account table LWC: the org domain shown in the header and the number of rows loaded per query. Edited by admins in Setup; can be overridden per profile or user.</description>
+  <visibility>Public</visibility>
+</CustomObject>
