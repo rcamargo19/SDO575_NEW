@@ -96,7 +96,7 @@ jobs:
 
       - name: Authenticate org
         env:
-          SF_AUTH_URL: ${{ secrets.DEMO446 }}
+          SF_AUTH_URL: ${{ secrets.SF_AUTH_URL }}
         run: |
           trap 'rm -f /tmp/org_auth.txt' EXIT
           echo "$SF_AUTH_URL" > /tmp/org_auth.txt
@@ -197,7 +197,7 @@ jobs:
 
       - name: Authenticate org
         env:
-          SF_AUTH_URL: ${{ secrets.DEMO446 }}
+          SF_AUTH_URL: ${{ secrets.SF_AUTH_URL }}
         run: |
           trap 'rm -f /tmp/org_auth.txt' EXIT
           echo "$SF_AUTH_URL" > /tmp/org_auth.txt
