@@ -1,0 +1,237 @@
+name: Salesforce CI/CD
+
+# Validate: runs automatically on every pull request (dry-run only, nothing is deployed).
+# Deploy:   runs ONLY when started by hand or by an agent. It never deploys on merge or push.
+#
+#   gh workflow run salesforce-cicd.yml -f pr_number=10
+#   gh workflow run salesforce-cicd.yml -f pr_number=10 -f validate_only=true
+#
+# Deploy scope: everything that changed between the merge-base of the PR head with
+# `delta_base` (default main) and the PR head. For a PR stacked on another PR this
+# automatically includes the parent PR's components.
+#
+# Post-deployment scripts: files matching scripts/apex/post_deploy_*.apex that changed in
+# that same range run, in name order, after a successful deploy. Scripts must be idempotent.
+# Use `post_deploy_scripts` to run an explicit list instead.
+
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: "Pull request number to deploy"
+        required: true
+        type: string
+      delta_base:
+        description: "Branch the delta is computed against (merge-base with the PR head)"
+        required: true
+        default: "main"
+        type: string
+      validate_only:
+        description: "Dry-run the deploy; do not change the org or run post-deploy scripts"
+        required: true
+        default: false
+        type: boolean
+      test_level:
+        description: "Apex test level"
+        required: true
+        default: "NoTestRun"
+        type: choice
+        options:
+          - NoTestRun
+          - RunLocalTests
+      run_post_deploy:
+        description: "Run post-deployment scripts after a successful deploy"
+        required: true
+        default: true
+        type: boolean
+      post_deploy_scripts:
+        description: "Optional comma-separated script paths (scripts/apex/post_deploy_*.apex) instead of auto-detect"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: salesforce-demo446
+  cancel-in-progress: false
+
+env:
+  TARGET_ORG_ALIAS: demo446
+
+jobs:
+  validate:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Salesforce CLI and sfdx-git-delta
+        run: |
+          npm install --global @salesforce/cli
+          echo y | sf plugins install sfdx-git-delta
+
+      - name: Generate delta manifest
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          mkdir -p .delta
+          sf sgd source delta \
+            --from "origin/${BASE_REF}" \
+            --to HEAD \
+            --output-dir .delta
+          echo "--- Changed components ---"
+          cat .delta/package/package.xml 2>/dev/null || echo "No Salesforce metadata changes"
+
+      - name: Authenticate org
+        env:
+          SF_AUTH_URL: ${{ secrets.DEMO446 }}
+        run: |
+          trap 'rm -f /tmp/org_auth.txt' EXIT
+          echo "$SF_AUTH_URL" > /tmp/org_auth.txt
+          sf org login sfdx-url --sfdx-url-file /tmp/org_auth.txt --alias "$TARGET_ORG_ALIAS"
+
+      - name: Validate changed components (dry-run)
+        run: |
+          if grep -q '<members>' .delta/package/package.xml 2>/dev/null; then
+            sf project deploy start \
+              --manifest .delta/package/package.xml \
+              --target-org "$TARGET_ORG_ALIAS" \
+              --dry-run \
+              --test-level NoTestRun \
+              --wait 30
+          else
+            echo "No deployable Salesforce metadata changes - skipping validation"
+          fi
+
+  deploy:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Resolve pull request
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ inputs.pr_number }}
+          VALIDATE_ONLY: ${{ inputs.validate_only }}
+        run: |
+          if ! [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]; then
+            echo "pr_number must be a number" >&2
+            exit 1
+          fi
+          pr_json=$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json headRefOid,baseRefName,state,title)
+          echo "sha=$(jq -r .headRefOid <<<"$pr_json")" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Deploy PR #${PR_NUMBER}"
+            echo "- Title: $(jq -r .title <<<"$pr_json")"
+            echo "- State: $(jq -r .state <<<"$pr_json")"
+            echo "- Base branch: $(jq -r .baseRefName <<<"$pr_json")"
+            echo "- Head SHA: $(jq -r .headRefOid <<<"$pr_json")"
+            echo "- Validate only: ${VALIDATE_ONLY}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Checkout PR head
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.pr.outputs.sha }}
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Salesforce CLI and sfdx-git-delta
+        run: |
+          npm install --global @salesforce/cli
+          echo y | sf plugins install sfdx-git-delta
+
+      - name: Compute delta range
+        id: range
+        env:
+          DELTA_BASE: ${{ inputs.delta_base }}
+        run: |
+          git fetch origin "$DELTA_BASE"
+          from=$(git merge-base "origin/${DELTA_BASE}" HEAD)
+          echo "from=$from" >> "$GITHUB_OUTPUT"
+          echo "Delta range: $from..HEAD"
+          mkdir -p .delta
+          sf sgd source delta --from "$from" --to HEAD --output-dir .delta
+          echo "--- Changed components ---"
+          cat .delta/package/package.xml 2>/dev/null || echo "No Salesforce metadata changes"
+
+      - name: Select post-deployment scripts
+        id: scripts
+        env:
+          RANGE_FROM: ${{ steps.range.outputs.from }}
+          EXPLICIT: ${{ inputs.post_deploy_scripts }}
+        run: |
+          if [ -n "$EXPLICIT" ]; then
+            list=$(tr ',' '\n' <<<"$EXPLICIT" | sed 's/^ *//;s/ *$//' | sort)
+          else
+            list=$(git diff --name-only --diff-filter=AM "$RANGE_FROM" HEAD -- 'scripts/apex/post_deploy_*.apex' | sort)
+          fi
+          for f in $list; do
+            if ! [[ "$f" =~ ^scripts/apex/post_deploy_[A-Za-z0-9_]+\.apex$ ]] || [ ! -f "$f" ]; then
+              echo "Invalid or missing post-deploy script: $f" >&2
+              exit 1
+            fi
+          done
+          echo "Post-deployment scripts:"; echo "${list:-<none>}"
+          {
+            echo "list<<EOF"
+            echo "$list"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Authenticate org
+        env:
+          SF_AUTH_URL: ${{ secrets.DEMO446 }}
+        run: |
+          trap 'rm -f /tmp/org_auth.txt' EXIT
+          echo "$SF_AUTH_URL" > /tmp/org_auth.txt
+          sf org login sfdx-url --sfdx-url-file /tmp/org_auth.txt --alias "$TARGET_ORG_ALIAS"
+
+      - name: Deploy changed components
+        env:
+          TEST_LEVEL: ${{ inputs.test_level }}
+          VALIDATE_ONLY: ${{ inputs.validate_only }}
+        run: |
+          if ! grep -q '<members>' .delta/package/package.xml 2>/dev/null; then
+            echo "No deployable Salesforce metadata changes - skipping deploy"
+            exit 0
+          fi
+          flags=()
+          if [ "$VALIDATE_ONLY" = "true" ]; then flags+=(--dry-run); fi
+          sf project deploy start \
+            --manifest .delta/package/package.xml \
+            --target-org "$TARGET_ORG_ALIAS" \
+            --test-level "$TEST_LEVEL" \
+            --wait 30 \
+            "${flags[@]}"
+
+      - name: Run post-deployment scripts
+        if: ${{ inputs.run_post_deploy && !inputs.validate_only }}
+        env:
+          SCRIPTS: ${{ steps.scripts.outputs.list }}
+        run: |
+          if [ -z "$SCRIPTS" ]; then
+            echo "No post-deployment scripts to run"
+            exit 0
+          fi
+          while IFS= read -r script; do
+            echo "::group::$script"
+            sf apex run --file "$script" --target-org "$TARGET_ORG_ALIAS"
+            echo "::endgroup::"
+          done <<<"$SCRIPTS"
