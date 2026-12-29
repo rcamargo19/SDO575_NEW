@@ -1,0 +1,87 @@
+<template>
+    <lightning-card title="Contract Actions" icon-name="custom:custom18">
+        <lightning-button slot="actions" label="New" onclick={handleNew}></lightning-button>
+
+        <div class="slds-var-p-horizontal_medium">
+            <template lwc:if={isLoading}>
+                <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+            </template>
+            <template lwc:elseif={error}>
+                <p class="slds-text-color_error" role="alert">{error}</p>
+            </template>
+            <template lwc:elseif={hasActions}>
+                <lightning-datatable
+                    key-field="Id"
+                    data={actions}
+                    columns={columns}
+                    hide-checkbox-column
+                    onrowaction={handleRowAction}
+                ></lightning-datatable>
+            </template>
+            <template lwc:else>
+                <p class="slds-text-color_weak">No contract actions yet. Select New to add one.</p>
+            </template>
+        </div>
+    </lightning-card>
+
+    <template lwc:if={isFormOpen}>
+        <section
+            role="dialog"
+            tabindex="-1"
+            aria-modal="true"
+            aria-labelledby="form-heading"
+            class="slds-modal slds-fade-in-open"
+            onkeydown={handleKeydown}
+        >
+            <div class="slds-modal__container">
+                <lightning-record-edit-form
+                    object-api-name="Contract_Action__c"
+                    record-id={selectedId}
+                    onsubmit={handleSubmit}
+                    onsuccess={handleSuccess}
+                    onerror={handleError}
+                >
+                    <header class="slds-modal__header">
+                        <h2 id="form-heading" class="slds-modal__title slds-hyphenate">{formTitle}</h2>
+                    </header>
+                    <div class="slds-modal__content slds-var-p-around_medium">
+                        <lightning-messages></lightning-messages>
+                        <lightning-input-field field-name="Contract__c" value={recordId} disabled></lightning-input-field>
+                        <lightning-input-field field-name="Action_Description__c"></lightning-input-field>
+                        <lightning-input-field field-name="Due_Date__c"></lightning-input-field>
+                    </div>
+                    <footer class="slds-modal__footer">
+                        <lightning-button label="Cancel" onclick={handleCancel} class="slds-var-m-right_x-small"></lightning-button>
+                        <lightning-button label="Save" variant="brand" type="submit" disabled={isSaving}></lightning-button>
+                    </footer>
+                </lightning-record-edit-form>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open" role="presentation"></div>
+    </template>
+
+    <template lwc:if={isDeleteOpen}>
+        <section
+            role="alertdialog"
+            tabindex="-1"
+            aria-modal="true"
+            aria-labelledby="delete-heading"
+            class="slds-modal slds-fade-in-open slds-modal_prompt"
+            onkeydown={handleKeydown}
+        >
+            <div class="slds-modal__container">
+                <header class="slds-modal__header">
+                    <h2 id="delete-heading" class="slds-modal__title slds-hyphenate">Delete Contract Action</h2>
+                </header>
+                <div class="slds-modal__content slds-var-p-around_medium">
+                    <p>Are you sure you want to delete this contract action? This cannot be undone.</p>
+                </div>
+                <footer class="slds-modal__footer">
+                    <lightning-button label="Cancel" onclick={handleCancel} class="slds-var-m-right_x-small"></lightning-button>
+                    <lightning-button label="Delete" variant="destructive" onclick={handleConfirmDelete} disabled={isSaving}></lightning-button>
+                </footer>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open" role="presentation"></div>
+    </template>
+</template>
