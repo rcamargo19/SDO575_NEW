@@ -4,6 +4,8 @@ import getBranches from '@salesforce/apex/GitHubActivityController.getBranches';
 import getCommits from '@salesforce/apex/GitHubActivityController.getCommits';
 import getPullRequests from '@salesforce/apex/GitHubActivityController.getPullRequests';
 
+const REPOSITORY_OWNER = 'rcamargo19';
+
 const COLUMNS = [
     {
         label: 'Activity',
@@ -111,10 +113,11 @@ export default class GithubBranchActivity extends LightningElement {
         try {
             const repositories = await getRepositories();
             this.repositoryOptions = repositories
+                .filter(repo => repo.fullName?.split('/')[0].toLowerCase() === REPOSITORY_OWNER)
                 .map(repo => ({ label: repo.fullName, value: repo.fullName }))
                 .sort((first, second) => first.label.localeCompare(second.label));
             if (!this.repositoryOptions.length) {
-                this.selectorError = 'No repositories are available to the GitHub credential.';
+                this.selectorError = `No repositories owned by ${REPOSITORY_OWNER} are available to the GitHub credential.`;
             }
         } catch (error) {
             this.selectorError = errorMessage(error);
